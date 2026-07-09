@@ -1,0 +1,3208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ETF 量化交易系统 - 交互原型</title>
+<style>
+:root {
+  --primary: #1890FF;
+  --primary-light: #E6F7FF;
+  --primary-dark: #096DD9;
+  --up: #F5222D;
+  --down: #52C41A;
+  --warning: #FAAD14;
+  --error: #FF4D4F;
+  --text-primary: #262626;
+  --text-secondary: #595959;
+  --text-tertiary: #8C8C8C;
+  --text-quaternary: #BFBFBF;
+  --bg-page: #F5F5F5;
+  --bg-card: #FFFFFF;
+  --border: #F0F0F0;
+  --shadow: 0 2px 8px rgba(0,0,0,0.08);
+  --radius-card: 8px;
+  --radius-btn: 4px;
+  --radius-input: 4px;
+  --spacing: 8px;
+  --page-padding: 16px;
+  --tab-height: 56px;
+  --nav-height: 48px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background: #E8E8E8;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  padding: 20px 0;
+  color: var(--text-primary);
+}
+
+.phone-frame {
+  width: 375px;
+  height: 812px;
+  background: var(--bg-page);
+  border-radius: 40px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  position: relative;
+  border: 8px solid #1a1a1a;
+}
+
+.status-bar {
+  height: 44px;
+  background: var(--bg-card);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  font-size: 12px;
+  font-weight: 600;
+  position: relative;
+  z-index: 100;
+}
+
+.status-bar .time { font-size: 14px; font-weight: 700; }
+.status-bar .icons { display: flex; gap: 4px; font-size: 11px; }
+
+.nav-bar {
+  height: var(--nav-height);
+  background: var(--bg-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border-bottom: 0.5px solid var(--border);
+  z-index: 99;
+}
+
+.nav-bar .back-btn {
+  position: absolute;
+  left: 12px;
+  background: none;
+  border: none;
+  font-size: 20px;
+  color: var(--text-primary);
+  cursor: pointer;
+  padding: 4px 8px;
+  display: none;
+}
+
+.nav-bar .title {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.nav-bar .action-btn {
+  position: absolute;
+  right: 12px;
+  background: none;
+  border: none;
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+.page-container {
+  height: calc(812px - 44px - 48px - 56px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.page-container::-webkit-scrollbar { display: none; }
+
+.page { display: none; }
+.page.active { display: block; }
+
+.tab-bar {
+  height: var(--tab-height);
+  background: var(--bg-card);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  border-top: 0.5px solid var(--border);
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+}
+
+.tab-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  background: none;
+  border: none;
+  padding: 4px 0;
+  min-width: 56px;
+}
+
+.tab-item .tab-icon {
+  font-size: 22px;
+  line-height: 1;
+  color: var(--text-quaternary);
+  transition: color 0.2s;
+}
+
+.tab-item .tab-label {
+  font-size: 10px;
+  color: var(--text-tertiary);
+  transition: color 0.2s;
+}
+
+.tab-item.active .tab-icon { color: var(--primary); }
+.tab-item.active .tab-label { color: var(--primary); font-weight: 600; }
+
+/* Cards */
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  margin: 8px var(--page-padding);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+.section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px var(--page-padding) 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.section-title .more {
+  font-size: 13px;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+/* Home Page */
+.home-header {
+  background: linear-gradient(135deg, #1890FF 0%, #096DD9 100%);
+  padding: 20px var(--page-padding);
+  color: white;
+}
+
+.home-header .asset-label {
+  font-size: 12px;
+  opacity: 0.85;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.home-header .asset-label .eye-btn {
+  background: none;
+  border: none;
+  color: white;
+  opacity: 0.7;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.home-header .asset-value {
+  font-size: 32px;
+  font-weight: 700;
+  font-family: 'Menlo', 'Consolas', monospace;
+  margin: 4px 0;
+  letter-spacing: -0.5px;
+}
+
+.home-header .pnl-row {
+  display: flex;
+  gap: 16px;
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.home-header .pnl-row .up { color: #FFD6D6; }
+.home-header .pnl-row .down { color: #D6FFD6; }
+
+.stat-cards {
+  display: flex;
+  gap: 8px;
+  padding: 0 var(--page-padding);
+  margin-top: -12px;
+}
+
+.stat-card {
+  flex: 1;
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  padding: 12px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+
+.stat-card .stat-num {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-family: 'Menlo', 'Consolas', monospace;
+}
+
+.stat-card .stat-label {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+
+.signal-item {
+  display: flex;
+  align-items: center;
+  padding: 12px var(--page-padding);
+  background: var(--bg-card);
+  cursor: pointer;
+  border-bottom: 0.5px solid var(--border);
+  gap: 12px;
+}
+
+.signal-item:last-child { border-bottom: none; }
+
+.signal-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.signal-dot.low { background: var(--primary); }
+.signal-dot.deep { background: var(--warning); }
+
+.signal-info { flex: 1; }
+
+.signal-info .signal-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.signal-info .signal-tag {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-weight: 400;
+}
+
+.signal-tag.low-tag { background: var(--primary-light); color: var(--primary); }
+.signal-tag.deep-tag { background: #FFF7E6; color: #D48806; }
+
+.signal-info .signal-bottom {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 4px;
+}
+
+.signal-status {
+  font-size: 12px;
+  color: var(--down);
+  font-weight: 500;
+}
+
+/* Strategy List */
+.filter-bar {
+  display: flex;
+  background: var(--bg-card);
+  padding: 8px var(--page-padding);
+  gap: 0;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.filter-item {
+  flex: 1;
+  text-align: center;
+  font-size: 13px;
+  padding: 6px 0;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+}
+
+.filter-item.active {
+  color: var(--primary);
+  font-weight: 600;
+  border-bottom-color: var(--primary);
+}
+
+.strategy-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  margin: 8px var(--page-padding);
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+
+.strategy-card .sc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.strategy-card .sc-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.status-badge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.status-badge .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.status-badge.running .dot { background: var(--down); }
+.status-badge.running { color: var(--down); }
+.status-badge.paused .dot { background: var(--warning); }
+.status-badge.paused { color: var(--warning); }
+.status-badge.stopped .dot { background: var(--text-quaternary); }
+.status-badge.stopped { color: var(--text-tertiary); }
+
+.strategy-card .sc-params {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-bottom: 6px;
+}
+
+.strategy-card .sc-bottom {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.strategy-card .sc-deviation {
+  color: var(--primary);
+  font-weight: 500;
+}
+
+.strategy-card .sc-trades {
+  color: var(--text-tertiary);
+}
+
+/* Create Strategy Form */
+.form-section {
+  background: var(--bg-card);
+  margin: 8px var(--page-padding);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+.form-label {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--text-primary);
+}
+
+.form-hint {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.search-input {
+  width: 100%;
+  padding: 10px 12px 10px 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-input);
+  font-size: 14px;
+  outline: none;
+  background: var(--bg-page);
+  position: relative;
+}
+
+.search-wrap {
+  position: relative;
+}
+
+.search-wrap::before {
+  content: '🔍';
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  z-index: 1;
+}
+
+.etf-chips {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.etf-chip {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  font-size: 13px;
+  cursor: pointer;
+  background: var(--bg-card);
+  text-align: center;
+  transition: all 0.2s;
+}
+
+.etf-chip.selected {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.etf-chip .chip-code {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+
+.period-options {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.period-btn {
+  padding: 6px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  font-size: 13px;
+  cursor: pointer;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  transition: all 0.2s;
+}
+
+.period-btn.selected {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: white;
+}
+
+.input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.form-input {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-input);
+  font-size: 14px;
+  outline: none;
+  font-family: 'Menlo', 'Consolas', monospace;
+}
+
+.form-input:focus { border-color: var(--primary); }
+
+.input-suffix {
+  font-size: 14px;
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+}
+
+.slider-wrap {
+  margin-top: 10px;
+}
+
+.slider {
+  width: 100%;
+  -webkit-appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  outline: none;
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--primary);
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.slider-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-quaternary);
+  margin-top: 4px;
+}
+
+.quick-amounts {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.quick-btn {
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  font-size: 12px;
+  cursor: pointer;
+  background: var(--bg-page);
+  color: var(--text-secondary);
+}
+
+.quick-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+.switch-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.switch {
+  width: 44px;
+  height: 26px;
+  border-radius: 13px;
+  background: var(--text-quaternary);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s;
+  border: none;
+}
+
+.switch.on { background: var(--primary); }
+
+.switch::after {
+  content: '';
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: white;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  transition: transform 0.2s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+
+.switch.on::after { transform: translateX(18px); }
+
+.btn-primary {
+  width: 100%;
+  padding: 14px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: var(--radius-btn);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.btn-primary:active { opacity: 0.8; }
+
+.btn-secondary {
+  width: 100%;
+  padding: 12px;
+  background: var(--bg-page);
+  color: var(--primary);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-btn);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-link {
+  background: none;
+  border: none;
+  color: var(--primary);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 8px 0;
+}
+
+/* Strategy Detail */
+.detail-header {
+  background: linear-gradient(135deg, #1890FF 0%, #096DD9 100%);
+  padding: 20px var(--page-padding);
+  color: white;
+}
+
+.detail-header .dh-name {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.detail-header .dh-code {
+  font-size: 13px;
+  opacity: 0.8;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.deviation-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  margin: 8px var(--page-padding);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+.deviation-bar {
+  height: 6px;
+  background: linear-gradient(to right, var(--up), var(--warning), var(--down));
+  border-radius: 3px;
+  position: relative;
+  margin: 16px 0 8px;
+}
+
+.deviation-marker {
+  width: 12px;
+  height: 12px;
+  background: var(--primary);
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  position: absolute;
+  top: -3px;
+  transform: translateX(-50%);
+}
+
+.deviation-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.deviation-value {
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.deviation-value .big-num {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--primary);
+  font-family: 'Menlo', 'Consolas', monospace;
+}
+
+.deviation-value .dist-hint {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+
+.param-list {
+  font-size: 13px;
+}
+
+.param-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.param-row:last-child { border-bottom: none; }
+
+.param-row .param-label { color: var(--text-tertiary); }
+.param-row .param-value { font-weight: 500; font-family: 'Menlo', 'Consolas', monospace; }
+
+.trade-item {
+  padding: 12px var(--page-padding);
+  background: var(--bg-card);
+  border-bottom: 0.5px solid var(--border);
+  cursor: pointer;
+}
+
+.trade-item .ti-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.trade-item .ti-mid {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 4px;
+}
+
+.trade-item .ti-bottom {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+
+.trade-item .buy-tag {
+  color: var(--up);
+  font-weight: 600;
+}
+
+/* Chart placeholder */
+.chart-placeholder {
+  height: 160px;
+  background: linear-gradient(180deg, transparent 0%, var(--primary-light) 100%);
+  border-radius: var(--radius-card);
+  position: relative;
+  overflow: hidden;
+  margin: 8px 0;
+}
+
+.chart-line {
+  position: absolute;
+  bottom: 20px;
+  left: 0;
+  right: 0;
+  height: 100px;
+}
+
+.chart-line svg { width: 100%; height: 100%; }
+
+.chart-legend {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.chart-legend span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* Trade Records Page */
+.time-filter {
+  display: flex;
+  background: var(--bg-card);
+  padding: 8px var(--page-padding);
+  gap: 0;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.time-filter-item {
+  flex: 1;
+  text-align: center;
+  font-size: 13px;
+  padding: 6px 0;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+}
+
+.time-filter-item.active {
+  color: var(--primary);
+  font-weight: 600;
+  border-bottom-color: var(--primary);
+}
+
+.date-group-label {
+  padding: 12px var(--page-padding) 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+}
+
+.trade-record-item {
+  margin: 4px var(--page-padding);
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  padding: 12px;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+
+.trade-record-item .tr-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.trade-record-item .tr-mid {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 6px;
+  font-family: 'Menlo', 'Consolas', monospace;
+}
+
+.trade-record-item .tr-bottom {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 4px;
+}
+
+.trade-status-tag {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: #F6FFED;
+  color: var(--down);
+}
+
+/* Trade Detail */
+.detail-section {
+  background: var(--bg-card);
+  margin: 8px var(--page-padding);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+.detail-section-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.detail-header-big {
+  text-align: center;
+  padding: 24px var(--page-padding);
+  background: var(--bg-card);
+}
+
+.detail-header-big .dhb-action {
+  font-size: 14px;
+  color: var(--up);
+  font-weight: 600;
+}
+
+.detail-header-big .dhb-name {
+  font-size: 20px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.detail-header-big .dhb-code {
+  font-size: 13px;
+  color: var(--text-tertiary);
+}
+
+/* Position Page */
+.position-summary {
+  background: linear-gradient(135deg, #1890FF 0%, #096DD9 100%);
+  padding: 20px var(--page-padding);
+  color: white;
+}
+
+.position-summary .ps-label { font-size: 12px; opacity: 0.85; }
+.position-summary .ps-value {
+  font-size: 28px;
+  font-weight: 700;
+  font-family: 'Menlo', 'Consolas', monospace;
+  margin: 4px 0;
+}
+.position-summary .ps-pnl {
+  display: flex;
+  gap: 16px;
+  font-size: 13px;
+}
+
+.position-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  margin: 8px var(--page-padding);
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+}
+
+.position-card .pc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.position-card .pc-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.position-card .pc-stats {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.position-card .pc-stats .label { color: var(--text-tertiary); }
+
+.position-card .pc-etf {
+  border-top: 0.5px solid var(--border);
+  padding-top: 10px;
+}
+
+.position-card .pc-etf-name {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.position-card .pc-etf-detail {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 4px;
+}
+
+.up-text { color: var(--up); }
+.down-text { color: var(--down); }
+
+/* My Page */
+.profile-card {
+  background: var(--bg-card);
+  margin: 8px var(--page-padding);
+  border-radius: var(--radius-card);
+  padding: 20px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+
+.avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.profile-info .pi-name {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.profile-info .pi-risk {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+
+.menu-group {
+  background: var(--bg-card);
+  margin: 8px var(--page-padding);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.menu-group-title {
+  font-size: 13px;
+  color: var(--text-tertiary);
+  padding: 12px 16px 4px;
+}
+
+.menu-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 0.5px solid var(--border);
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.menu-item:last-child { border-bottom: none; }
+
+.menu-item .mi-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-tertiary);
+  font-size: 13px;
+}
+
+.menu-item .mi-right .arrow { color: var(--text-quaternary); }
+
+.menu-item .status-done {
+  color: var(--down);
+  font-size: 12px;
+}
+
+/* Onboarding Pages */
+.onboard-page {
+  display: none;
+  height: 100%;
+  flex-direction: column;
+}
+
+.onboard-page.active { display: flex; }
+
+.onboard-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px var(--page-padding);
+}
+
+.onboard-logo {
+  width: 80px;
+  height: 80px;
+  background: var(--primary-light);
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  margin-bottom: 16px;
+}
+
+.onboard-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.onboard-subtitle {
+  font-size: 14px;
+  color: var(--text-tertiary);
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.onboard-footer {
+  padding: 16px var(--page-padding) 32px;
+  text-align: center;
+}
+
+.onboard-footer .agreement {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 12px;
+}
+
+.onboard-footer .agreement a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 6px;
+  color: var(--text-secondary);
+}
+
+.form-group input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-input);
+  font-size: 15px;
+  outline: none;
+}
+
+.form-group input:focus { border-color: var(--primary); }
+
+.code-row {
+  display: flex;
+  gap: 8px;
+}
+
+.code-row input { flex: 1; }
+
+.code-btn {
+  padding: 0 16px;
+  background: var(--primary-light);
+  color: var(--primary);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-input);
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Progress bar */
+.progress-bar {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 12px var(--page-padding);
+  overflow: hidden;
+}
+
+.progress-bar .progress-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 2px;
+  transition: width 0.3s;
+}
+
+/* Risk assessment */
+.question-card {
+  background: var(--bg-card);
+  margin: 16px var(--page-padding);
+  border-radius: var(--radius-card);
+  padding: 20px 16px;
+  box-shadow: var(--shadow);
+}
+
+.question-text {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.option-item {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  margin-bottom: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.option-item:hover { border-color: var(--primary); }
+
+.option-item.selected {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.option-radio {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+  position: relative;
+}
+
+.option-item.selected .option-radio {
+  border-color: var(--primary);
+}
+
+.option-item.selected .option-radio::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: var(--primary);
+  border-radius: 50%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* Result page */
+.result-card {
+  background: var(--bg-card);
+  margin: 24px var(--page-padding);
+  border-radius: var(--radius-card);
+  padding: 32px 16px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.result-icon {
+  width: 64px;
+  height: 64px;
+  background: #F6FFED;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  margin: 0 auto 16px;
+}
+
+.result-type {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.result-desc {
+  font-size: 14px;
+  color: var(--text-tertiary);
+  margin-top: 8px;
+}
+
+/* Broker List */
+.broker-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  background: var(--bg-card);
+  margin: 6px var(--page-padding);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+
+.broker-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: var(--primary-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.broker-info .bi-name {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.broker-info .bi-desc {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+
+.broker-info .bi-desc.disabled {
+  color: var(--text-quaternary);
+}
+
+/* Empty State */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 40px;
+}
+
+.empty-icon {
+  font-size: 56px;
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.empty-text {
+  font-size: 15px;
+  color: var(--text-tertiary);
+  margin-bottom: 4px;
+}
+
+.empty-sub {
+  font-size: 13px;
+  color: var(--text-quaternary);
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+/* Notification Card */
+.notification-card {
+  background: var(--bg-card);
+  margin: 8px var(--page-padding);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  border-left: 3px solid var(--primary);
+}
+
+.notification-card.warn {
+  border-left-color: var(--warning);
+}
+
+.notification-card .nc-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.notification-card .nc-body {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.notification-card .nc-time {
+  font-size: 11px;
+  color: var(--text-quaternary);
+  margin-top: 8px;
+}
+
+/* Modal */
+.modal-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 200;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.modal-overlay.show { display: flex; }
+
+.modal-content {
+  background: var(--bg-card);
+  border-radius: 12px 12px 0 0;
+  width: 100%;
+  max-height: 70%;
+  overflow-y: auto;
+  padding: 20px var(--page-padding) 32px;
+  animation: slideUp 0.2s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.modal-title {
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.modal-summary {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 2;
+  margin-bottom: 16px;
+  padding: 12px;
+  background: var(--bg-page);
+  border-radius: var(--radius-card);
+}
+
+.modal-warning {
+  font-size: 13px;
+  color: var(--warning);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.modal-actions button {
+  flex: 1;
+  padding: 12px;
+  border-radius: var(--radius-btn);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.modal-cancel {
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+.modal-confirm {
+  background: var(--primary);
+  border: none;
+  color: white;
+}
+
+/* Action Sheet */
+.action-sheet {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  display: none;
+}
+
+.action-sheet.show { display: block; }
+
+.action-sheet-bg {
+  position: absolute;
+  top: -9999px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.45);
+}
+
+.action-sheet-content {
+  background: var(--bg-page);
+  border-radius: 12px 12px 0 0;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+  animation: slideUp 0.2s ease;
+}
+
+.action-item {
+  padding: 16px;
+  text-align: center;
+  font-size: 16px;
+  background: var(--bg-card);
+  border-bottom: 0.5px solid var(--border);
+  cursor: pointer;
+}
+
+.action-item:active { background: var(--bg-page); }
+
+.action-item.danger { color: var(--error); }
+
+.action-cancel {
+  padding: 16px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  background: var(--bg-card);
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+/* Timeline */
+.timeline-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.timeline-dot-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.timeline-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--primary);
+  flex-shrink: 0;
+}
+
+.timeline-dot.pending { background: var(--text-quaternary); }
+
+.timeline-line {
+  width: 1px;
+  flex: 1;
+  background: var(--border);
+  margin-top: 4px;
+}
+
+.timeline-content .tc-title {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.timeline-content .tc-time {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+
+.timeline-content .tc-desc {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+
+/* Notification Bell */
+.bell-btn {
+  position: relative;
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.bell-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--error);
+  border-radius: 50%;
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  border: 1.5px solid white;
+}
+
+/* Page transition indicator */
+.page-indicator {
+  position: absolute;
+  top: 50px;
+  right: 10px;
+  background: rgba(0,0,0,0.6);
+  color: white;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  z-index: 300;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.page-indicator.show { opacity: 1; }
+
+/* Secure hint */
+.secure-hint {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  text-align: center;
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+/* Broker auth form */
+.auth-form {
+  padding: 20px var(--page-padding);
+}
+
+/* Error text */
+.error-text {
+  font-size: 12px;
+  color: var(--error);
+  margin-top: 4px;
+}
+
+/* Separator */
+.separator {
+  height: 8px;
+  background: var(--bg-page);
+}
+
+/* Platform Switcher */
+.platform-switcher {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: flex;
+  gap: 0;
+  background: #333;
+  border-radius: 20px;
+  padding: 3px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.platform-switcher button {
+  padding: 6px 16px;
+  border: none;
+  border-radius: 18px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  background: transparent;
+  color: #999;
+  transition: all 0.2s;
+}
+
+.platform-switcher button.active {
+  background: var(--primary);
+  color: white;
+}
+
+/* Dark mode toggle */
+.dark-toggle {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  background: #333;
+  border: none;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Dark mode */
+body.dark-mode { background: #1a1a1a; }
+body.dark-mode .phone-frame { border-color: #333; }
+body.dark-mode .status-bar { background: #1e1e1e; color: #e0e0e0; }
+body.dark-mode .nav-bar { background: #1e1e1e; border-bottom-color: #333; }
+body.dark-mode .nav-bar .back-btn, body.dark-mode .nav-bar .title { color: #e0e0e0; }
+body.dark-mode .tab-bar { background: #1e1e1e; border-top-color: #333; }
+body.dark-mode .page-container { background: #121212; }
+body.dark-mode .card, body.dark-mode .form-section, body.dark-mode .strategy-card,
+body.dark-mode .trade-record-item, body.dark-mode .position-card,
+body.dark-mode .detail-section, body.dark-mode .broker-item,
+body.dark-mode .notification-card, body.dark-mode .menu-group,
+body.dark-mode .profile-card, body.dark-mode .stat-card,
+body.dark-mode .question-card, body.dark-mode .result-card,
+body.dark-mode .detail-header-big { background: #1e1e1e; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+body.dark-mode .home-header, body.dark-mode .detail-header, body.dark-mode .position-summary {
+  background: linear-gradient(135deg, #0d47a1 0%, #0a3d8f 100%);
+}
+body.dark-mode .filter-bar, body.dark-mode .time-filter { background: #1e1e1e; border-bottom-color: #333; }
+body.dark-mode .signal-item { background: #1e1e1e; border-bottom-color: #333; }
+body.dark-mode .trade-item { background: #1e1e1e; border-bottom-color: #333; }
+body.dark-mode .form-input, body.dark-mode .search-input, body.dark-mode .form-group input {
+  background: #2a2a2a; border-color: #444; color: #e0e0e0;
+}
+body.dark-mode .etf-chip, body.dark-mode .period-btn, body.dark-mode .quick-btn {
+  background: #2a2a2a; border-color: #444; color: #ccc;
+}
+body.dark-mode .menu-item { border-bottom-color: #333; }
+body.dark-mode .broker-item { background: #1e1e1e; }
+body.dark-mode .action-sheet-content { background: #2a2a2a; }
+body.dark-mode .action-item { background: #1e1e1e; border-bottom-color: #333; color: #e0e0e0; }
+body.dark-mode .action-cancel { background: #1e1e1e; color: #e0e0e0; }
+body.dark-mode .modal-content { background: #1e1e1e; }
+body.dark-mode .modal-summary { background: #2a2a2a; color: #ccc; }
+body.dark-mode .option-item { border-color: #444; color: #e0e0e0; }
+body.dark-mode .option-item.selected { border-color: var(--primary); background: rgba(24,144,255,0.15); }
+body.dark-mode .code-btn { background: rgba(24,144,255,0.15); }
+body.dark-mode .chart-placeholder { background: linear-gradient(180deg, transparent 0%, rgba(24,144,255,0.08) 100%); }
+body.dark-mode .trade-status-tag { background: rgba(82,196,26,0.15); }
+body.dark-mode .text-primary, body.dark-mode .sc-name, body.dark-mode .pi-name,
+body.dark-mode .dh-name, body.dark-mode .bi-name { color: #e0e0e0; }
+body.dark-mode .text-secondary, body.dark-mode .sc-params, body.dark-mode .sc-trades { color: #999; }
+body.dark-mode .text-tertiary, body.dark-mode .stat-label, body.dark-mode .param-label { color: #777; }
+body.dark-mode .border { border-color: #333 !important; }
+
+/* iOS style: large title nav */
+.platform-ios .nav-bar .title {
+  font-family: -apple-system, 'SF Pro Display', 'SF Pro Text', sans-serif;
+}
+.platform-ios .tab-bar .tab-label {
+  font-family: -apple-system, 'SF Pro Text', sans-serif;
+}
+
+/* Android style: material design */
+.platform-android .nav-bar {
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+}
+.platform-android .nav-bar .title {
+  font-family: 'Roboto', sans-serif;
+}
+.platform-android .tab-bar {
+  box-shadow: 0 -1px 3px rgba(0,0,0,0.08);
+}
+.platform-android .tab-item .tab-label {
+  font-family: 'Roboto', sans-serif;
+}
+.platform-android .btn-primary {
+  border-radius: 24px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 14px;
+}
+.platform-android .strategy-card,
+.platform-android .position-card {
+  border-radius: 12px;
+}
+.platform-android .form-input,
+.platform-android .search-input {
+  border-radius: 8px;
+}
+
+/* Push notification preview */
+.push-notification {
+  background: #f6f6f6;
+  border-radius: 12px;
+  padding: 12px;
+  margin: 8px var(--page-padding);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  display: flex;
+  gap: 10px;
+}
+
+body.dark-mode .push-notification { background: #2a2a2a; }
+
+.push-notification .pn-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.push-notification .pn-content { flex: 1; }
+
+.push-notification .pn-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2px;
+}
+
+.push-notification .pn-app {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.push-notification .pn-time {
+  font-size: 11px;
+  color: var(--text-quaternary);
+}
+
+.push-notification .pn-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+body.dark-mode .push-notification .pn-title { color: #e0e0e0; }
+
+.push-notification .pn-body {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+
+/* Safe area indicators */
+.safe-area-label {
+  font-size: 9px;
+  color: var(--text-quaternary);
+  text-align: center;
+  padding: 2px 0;
+  background: rgba(24,144,255,0.05);
+  border: 1px dashed rgba(24,144,255,0.2);
+  margin: 0 8px;
+  border-radius: 3px;
+}
+
+/* Biometric login */
+.biometric-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 12px;
+}
+
+.biometric-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 8px 16px;
+}
+
+.biometric-btn .bi-icon {
+  font-size: 28px;
+  opacity: 0.7;
+}
+
+.biometric-btn .bi-label {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+/* Apple login button */
+.btn-apple {
+  width: 100%;
+  padding: 14px;
+  background: #000;
+  color: white;
+  border: none;
+  border-radius: var(--radius-btn);
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+body.dark-mode .btn-apple { background: #333; }
+
+.btn-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+  color: var(--text-quaternary);
+  font-size: 13px;
+}
+
+.btn-divider::before, .btn-divider::after {
+  content: '';
+  flex: 1;
+  height: 0.5px;
+  background: var(--border);
+}
+
+/* Country code input */
+.phone-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.country-code {
+  width: 80px;
+  padding: 12px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-input);
+  font-size: 15px;
+  outline: none;
+  background: var(--bg-page);
+  text-align: center;
+  cursor: pointer;
+}
+
+body.dark-mode .country-code { background: #2a2a2a; border-color: #444; color: #e0e0e0; }
+
+.phone-input-row .form-group { flex: 1; }
+</style>
+</head>
+<body>
+
+<!-- Toolbar: Platform Switcher + Dark Mode -->
+<div class="platform-switcher">
+  <span style="font-size:13px;color:#888;margin-right:8px;">平台：</span>
+  <button class="active" onclick="togglePlatform('ios', this)">iOS</button>
+  <button onclick="togglePlatform('android', this)">Android</button>
+</div>
+<button class="dark-toggle" onclick="toggleDarkMode()" title="切换深色模式">&#127769;</button>
+
+<div class="phone-frame" id="app">
+  <!-- Safe Area Indicator -->
+  <div class="safe-area-label">Safe Area (Dynamic Island / 刘海 / 挖孔)</div>
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span class="time">9:41</span>
+    <span class="icons">
+      <span>&#9679;&#9679;&#9679;&#9679;</span>
+      <span>WiFi</span>
+      <span>&#128267;</span>
+    </span>
+  </div>
+
+  <!-- Nav Bar -->
+  <div class="nav-bar" id="navBar">
+    <button class="back-btn" id="backBtn" onclick="goBack()">&lsaquo;</button>
+    <span class="title" id="navTitle">首页</span>
+    <button class="action-btn" id="navAction" style="display:none"></button>
+  </div>
+
+  <!-- Page Container -->
+  <div class="page-container" id="pageContainer">
+
+    <!-- ===== HOME PAGE ===== -->
+    <div class="page active" id="page-home">
+      <div class="home-header">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <div class="asset-label">
+            账户总资产（元）
+            <button class="eye-btn" onclick="toggleAsset()">&#128065;</button>
+          </div>
+          <button class="bell-btn" onclick="navigateTo('notifications','消息中心')" style="color:white">
+            &#128276;
+            <span class="bell-dot"></span>
+          </button>
+        </div>
+        <div class="asset-value" id="assetValue">125,680.50</div>
+        <div class="pnl-row">
+          <span>今日盈亏 <span class="up">+1,230.00</span></span>
+          <span class="up">+0.98%</span>
+        </div>
+      </div>
+
+      <div class="stat-cards">
+        <div class="stat-card" onclick="switchTab(1)">
+          <div class="stat-num">5</div>
+          <div class="stat-label">运行中策略</div>
+        </div>
+        <div class="stat-card" onclick="navigateTo('trades','交易记录')">
+          <div class="stat-num">3</div>
+          <div class="stat-label">今日信号</div>
+        </div>
+        <div class="stat-card" onclick="navigateTo('trades','交易记录')">
+          <div class="stat-num">2</div>
+          <div class="stat-label">今日交易</div>
+        </div>
+      </div>
+
+      <div class="section-title">
+        最近信号
+        <button class="more" onclick="navigateTo('trades','交易记录')">查看全部 &rsaquo;</button>
+      </div>
+
+      <div style="background:var(--bg-card);margin:0 var(--page-padding);border-radius:var(--radius-card);box-shadow:var(--shadow);overflow:hidden">
+        <div class="signal-item" onclick="navigateTo('strategyDetail','策略详情')">
+          <span class="signal-dot low"></span>
+          <div class="signal-info">
+            <div class="signal-top">
+              <span>沪深300ETF</span>
+              <span class="signal-tag low-tag">进入低位区</span>
+            </div>
+            <div class="signal-bottom">
+              <span>偏离度 -5.2% &middot; 买入 ¥1,000</span>
+              <span>10:32</span>
+            </div>
+          </div>
+          <span class="signal-status">已成交</span>
+        </div>
+        <div class="signal-item" onclick="navigateTo('strategyDetail','策略详情')">
+          <span class="signal-dot deep"></span>
+          <div class="signal-info">
+            <div class="signal-top">
+              <span>创业板ETF</span>
+              <span class="signal-tag deep-tag">深度低位</span>
+            </div>
+            <div class="signal-bottom">
+              <span>偏离度 -10.5% &middot; 买入 ¥2,000</span>
+              <span>09:45</span>
+            </div>
+          </div>
+          <span class="signal-status">已成交</span>
+        </div>
+        <div class="signal-item">
+          <span class="signal-dot low"></span>
+          <div class="signal-info">
+            <div class="signal-top">
+              <span>半导体ETF</span>
+              <span class="signal-tag low-tag">进入低位区</span>
+            </div>
+            <div class="signal-bottom">
+              <span>偏离度 -5.8% &middot; 买入 ¥1,000</span>
+              <span>昨日 14:52</span>
+            </div>
+          </div>
+          <span class="signal-status">已成交</span>
+        </div>
+      </div>
+
+      <div style="height:20px"></div>
+    </div>
+
+    <!-- ===== STRATEGY LIST PAGE ===== -->
+    <div class="page" id="page-strategies">
+      <div class="filter-bar">
+        <button class="filter-item active" onclick="filterStrategy(this,'all')">全部</button>
+        <button class="filter-item" onclick="filterStrategy(this,'running')">运行中</button>
+        <button class="filter-item" onclick="filterStrategy(this,'paused')">暂停中</button>
+        <button class="filter-item" onclick="filterStrategy(this,'stopped')">已停止</button>
+      </div>
+
+      <div style="padding:4px 0">
+        <div class="strategy-card" onclick="navigateTo('strategyDetail','策略详情')">
+          <div class="sc-top">
+            <span class="sc-name">沪深300ETF策略</span>
+            <span class="status-badge running"><span class="dot"></span>运行中</span>
+          </div>
+          <div class="sc-params">MA20 &middot; 低位阈值 -5%</div>
+          <div class="sc-bottom">
+            <span class="sc-deviation">当前偏离度 -3.2%</span>
+            <span class="sc-trades">今日 1 笔 &middot; 累计 ¥12,000</span>
+          </div>
+        </div>
+
+        <div class="strategy-card">
+          <div class="sc-top">
+            <span class="sc-name">中证500ETF策略</span>
+            <span class="status-badge running"><span class="dot"></span>运行中</span>
+          </div>
+          <div class="sc-params">MA20 &middot; 低位阈值 -5%</div>
+          <div class="sc-bottom">
+            <span class="sc-deviation">当前偏离度 -4.1%</span>
+            <span class="sc-trades">今日 0 笔 &middot; 累计 ¥8,000</span>
+          </div>
+        </div>
+
+        <div class="strategy-card">
+          <div class="sc-top">
+            <span class="sc-name">创业板ETF策略</span>
+            <span class="status-badge running"><span class="dot"></span>运行中</span>
+          </div>
+          <div class="sc-params">MA20 &middot; 低位阈值 -5%</div>
+          <div class="sc-bottom">
+            <span class="sc-deviation">当前偏离度 -8.5%</span>
+            <span class="sc-trades">今日 1 笔 &middot; 累计 ¥22,000</span>
+          </div>
+        </div>
+
+        <div class="strategy-card">
+          <div class="sc-top">
+            <span class="sc-name">新能源ETF策略</span>
+            <span class="status-badge paused"><span class="dot"></span>暂停中</span>
+          </div>
+          <div class="sc-params">MA60 &middot; 低位阈值 -8%</div>
+          <div class="sc-bottom">
+            <span class="sc-deviation">当前偏离度 -2.1%</span>
+            <span class="sc-trades">今日 0 笔 &middot; 累计 ¥5,500</span>
+          </div>
+        </div>
+
+        <div class="strategy-card">
+          <div class="sc-top">
+            <span class="sc-name">半导体ETF策略</span>
+            <span class="status-badge stopped"><span class="dot"></span>已停止</span>
+          </div>
+          <div class="sc-params">MA20 &middot; 低位阈值 -5%</div>
+          <div class="sc-bottom">
+            <span class="sc-deviation" style="color:var(--text-tertiary)">已达资金上限</span>
+            <span class="sc-trades">累计 ¥50,000</span>
+          </div>
+        </div>
+      </div>
+      <div style="height:20px"></div>
+    </div>
+
+    <!-- ===== CREATE STRATEGY PAGE ===== -->
+    <div class="page" id="page-createStrategy">
+      <div style="padding-bottom:20px">
+        <div class="form-section">
+          <div class="form-label">选择 ETF</div>
+          <div class="search-wrap">
+            <input class="search-input" placeholder="搜索 ETF 代码或名称">
+          </div>
+          <div class="etf-chips">
+            <div class="etf-chip selected" onclick="selectEtf(this)">
+              <div>沪深300</div>
+              <div class="chip-code">510300</div>
+            </div>
+            <div class="etf-chip" onclick="selectEtf(this)">
+              <div>中证500</div>
+              <div class="chip-code">510500</div>
+            </div>
+            <div class="etf-chip" onclick="selectEtf(this)">
+              <div>创业板指</div>
+              <div class="chip-code">159915</div>
+            </div>
+            <div class="etf-chip" onclick="selectEtf(this)">
+              <div>纳斯达克</div>
+              <div class="chip-code">513100</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-label">均线周期</div>
+          <div class="period-options">
+            <button class="period-btn" onclick="selectPeriod(this)">MA5</button>
+            <button class="period-btn" onclick="selectPeriod(this)">MA10</button>
+            <button class="period-btn selected" onclick="selectPeriod(this)">MA20</button>
+            <button class="period-btn" onclick="selectPeriod(this)">MA60</button>
+            <button class="period-btn" onclick="selectPeriod(this)">MA120</button>
+            <button class="period-btn" onclick="selectPeriod(this)">MA250</button>
+          </div>
+          <div class="form-hint">&#128161; 推荐 MA20，信号稳定</div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-label">低位阈值</div>
+          <div class="input-row">
+            <span class="input-suffix">偏离度 &le;</span>
+            <input class="form-input" type="number" value="-5" style="text-align:center">
+            <span class="input-suffix">%</span>
+          </div>
+          <div class="slider-wrap">
+            <input type="range" class="slider" min="-30" max="-1" value="-5" oninput="this.previousElementSibling.querySelector('input').value=this.value">
+            <div class="slider-labels"><span>-1%</span><span>-15%</span><span>-30%</span></div>
+          </div>
+          <div class="form-hint">&#128161; 偏离度越低，买入信号越少</div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-label">深度低位阈值</div>
+          <div class="input-row">
+            <span class="input-suffix">偏离度 &le;</span>
+            <input class="form-input" type="number" value="-10" style="text-align:center">
+            <span class="input-suffix">%</span>
+          </div>
+          <div class="slider-wrap">
+            <input type="range" class="slider" min="-30" max="-1" value="-10" oninput="this.previousElementSibling.querySelector('input').value=this.value">
+            <div class="slider-labels"><span>-1%</span><span>-15%</span><span>-30%</span></div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-label">单次买入金额</div>
+          <div class="input-row">
+            <input class="form-input" type="number" value="1000">
+            <span class="input-suffix">元</span>
+          </div>
+          <div class="quick-amounts">
+            <button class="quick-btn" onclick="setAmount(500)">500</button>
+            <button class="quick-btn" onclick="setAmount(1000)">1000</button>
+            <button class="quick-btn" onclick="setAmount(2000)">2000</button>
+            <button class="quick-btn" onclick="setAmount(5000)">5000</button>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-label">深度低位加倍</div>
+          <div class="switch-row">
+            <span style="font-size:14px">开启加倍买入</span>
+            <button class="switch on" onclick="toggleSwitch(this)"></button>
+          </div>
+          <div style="margin-top:10px">
+            <div class="input-row">
+              <span class="input-suffix">倍数</span>
+              <input class="form-input" type="number" value="2" style="text-align:center;width:80px">
+              <span class="input-suffix">倍</span>
+            </div>
+          </div>
+          <div class="form-hint">&#128161; 深度低位时买入 2000 元</div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-label">每日最大买入次数</div>
+          <div class="input-row">
+            <input class="form-input" type="number" value="3" style="text-align:center;width:80px">
+            <span class="input-suffix">次/天</span>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-label">策略总资金上限</div>
+          <div class="input-row">
+            <input class="form-input" type="number" value="50000">
+            <span class="input-suffix">元</span>
+          </div>
+        </div>
+
+        <div style="padding:0 var(--page-padding);margin-top:8px">
+          <button class="btn-secondary" onclick="navigateTo('backtest','历史回测')">&#128202; 查看历史回测</button>
+        </div>
+
+        <div style="padding:16px var(--page-padding)">
+          <button class="btn-primary" onclick="showCreateConfirm()">确认创建策略</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== STRATEGY DETAIL PAGE ===== -->
+    <div class="page" id="page-strategyDetail">
+      <div class="detail-header">
+        <div class="dh-name">沪深300ETF策略</div>
+        <div class="dh-code">
+          510300
+          <span class="status-badge running" style="color:rgba(255,255,255,0.9)">
+            <span class="dot" style="background:#52C41A"></span>运行中
+          </span>
+        </div>
+      </div>
+
+      <div class="deviation-card">
+        <div style="font-size:13px;color:var(--text-tertiary);margin-bottom:4px">当前偏离度</div>
+        <div class="deviation-value">
+          <div class="big-num">-3.2%</div>
+          <div class="dist-hint">距离低位阈值还有 1.8%</div>
+        </div>
+        <div class="deviation-bar">
+          <div class="deviation-marker" style="left:64%"></div>
+        </div>
+        <div class="deviation-labels">
+          <span>低位 -5%</span>
+          <span>当前 -3.2%</span>
+          <span>0%</span>
+        </div>
+      </div>
+
+      <div class="stat-cards" style="margin-top:8px">
+        <div class="stat-card">
+          <div class="stat-num">1</div>
+          <div class="stat-label">今日信号</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">1</div>
+          <div class="stat-label">今日交易</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" style="font-size:16px">¥12,000</div>
+          <div class="stat-label">累计投入</div>
+        </div>
+      </div>
+
+      <div class="section-title">策略参数</div>
+      <div class="card">
+        <div class="param-list">
+          <div class="param-row"><span class="param-label">均线周期</span><span class="param-value">MA20</span></div>
+          <div class="param-row"><span class="param-label">低位阈值</span><span class="param-value">-5%</span></div>
+          <div class="param-row"><span class="param-label">深度低位阈值</span><span class="param-value">-10%</span></div>
+          <div class="param-row"><span class="param-label">单次买入金额</span><span class="param-value">1,000 元</span></div>
+          <div class="param-row"><span class="param-label">深度低位加倍</span><span class="param-value">2 倍</span></div>
+          <div class="param-row"><span class="param-label">每日最大次数</span><span class="param-value">3 次</span></div>
+          <div class="param-row"><span class="param-label">总资金上限</span><span class="param-value">50,000 元</span></div>
+          <div class="param-row"><span class="param-label">剩余可用额度</span><span class="param-value" style="color:var(--primary)">38,000 元</span></div>
+        </div>
+        <button class="btn-link" style="margin-top:4px">编辑参数</button>
+      </div>
+
+      <div class="section-title">
+        交易记录
+        <button class="more" onclick="navigateTo('trades','交易记录')">查看全部 &rsaquo;</button>
+      </div>
+      <div style="background:var(--bg-card);margin:0 var(--page-padding);border-radius:var(--radius-card);box-shadow:var(--shadow);overflow:hidden">
+        <div class="trade-item" onclick="navigateTo('tradeDetail','交易详情')">
+          <div class="ti-top">
+            <span class="buy-tag">买入</span>
+            <span style="font-family:monospace">¥1,000</span>
+          </div>
+          <div class="ti-mid">2026-07-02 10:32 &middot; 进入低位区</div>
+          <div class="ti-bottom">成交价 3.852 &middot; 偏离度 -5.2%</div>
+        </div>
+        <div class="trade-item" onclick="navigateTo('tradeDetail','交易详情')">
+          <div class="ti-top">
+            <span class="buy-tag">买入</span>
+            <span style="font-family:monospace">¥1,000</span>
+          </div>
+          <div class="ti-mid">2026-07-01 14:15 &middot; 进入低位区</div>
+          <div class="ti-bottom">成交价 3.821 &middot; 偏离度 -5.5%</div>
+        </div>
+      </div>
+
+      <div class="section-title">收益曲线</div>
+      <div class="card">
+        <div class="chart-placeholder">
+          <div class="chart-line">
+            <svg viewBox="0 0 300 100" preserveAspectRatio="none">
+              <path d="M0,80 Q30,70 60,60 T120,40 T180,55 T240,30 T300,20" fill="none" stroke="#1890FF" stroke-width="2"/>
+              <path d="M0,60 Q30,55 60,65 T120,70 T180,75 T240,80 T300,85" fill="none" stroke="#8C8C8C" stroke-width="1.5" stroke-dasharray="4,4"/>
+            </svg>
+          </div>
+        </div>
+        <div class="chart-legend">
+          <span><span class="legend-dot" style="background:var(--primary)"></span> 策略收益 +2.3%</span>
+          <span><span class="legend-dot" style="background:var(--text-tertiary)"></span> 基准收益 -1.5%</span>
+        </div>
+        <button class="btn-link">查看详细收益报告</button>
+      </div>
+
+      <div style="height:20px"></div>
+    </div>
+
+    <!-- ===== TRADES PAGE ===== -->
+    <div class="page" id="page-trades">
+      <div class="time-filter">
+        <button class="time-filter-item active" onclick="filterTime(this)">全部</button>
+        <button class="time-filter-item" onclick="filterTime(this)">今日</button>
+        <button class="time-filter-item" onclick="filterTime(this)">本周</button>
+        <button class="time-filter-item" onclick="filterTime(this)">本月</button>
+      </div>
+
+      <div class="date-group-label">2026-07-02</div>
+      <div class="trade-record-item" onclick="navigateTo('tradeDetail','交易详情')">
+        <div class="tr-top">
+          <span><span style="color:var(--up);font-weight:600">买入</span> 沪深300ETF</span>
+          <span class="trade-status-tag">已成交</span>
+        </div>
+        <div class="tr-mid">
+          <span>3.852</span>
+          <span>1,000 元</span>
+        </div>
+        <div class="tr-bottom">
+          <span>10:32 &middot; 进入低位区</span>
+          <span>偏离度 -5.2%</span>
+        </div>
+      </div>
+      <div class="trade-record-item" onclick="navigateTo('tradeDetail','交易详情')">
+        <div class="tr-top">
+          <span><span style="color:var(--up);font-weight:600">买入</span> 创业板ETF</span>
+          <span class="trade-status-tag">已成交</span>
+        </div>
+        <div class="tr-mid">
+          <span>2.156</span>
+          <span>2,000 元</span>
+        </div>
+        <div class="tr-bottom">
+          <span>09:45 &middot; 深度低位</span>
+          <span>偏离度 -10.5%</span>
+        </div>
+      </div>
+
+      <div class="date-group-label">2026-07-01</div>
+      <div class="trade-record-item" onclick="navigateTo('tradeDetail','交易详情')">
+        <div class="tr-top">
+          <span><span style="color:var(--up);font-weight:600">买入</span> 沪深300ETF</span>
+          <span class="trade-status-tag">已成交</span>
+        </div>
+        <div class="tr-mid">
+          <span>3.821</span>
+          <span>1,000 元</span>
+        </div>
+        <div class="tr-bottom">
+          <span>14:15 &middot; 进入低位区</span>
+          <span>偏离度 -5.5%</span>
+        </div>
+      </div>
+      <div class="trade-record-item">
+        <div class="tr-top">
+          <span><span style="color:var(--up);font-weight:600">买入</span> 中证500ETF</span>
+          <span class="trade-status-tag">已成交</span>
+        </div>
+        <div class="tr-mid">
+          <span>5.102</span>
+          <span>1,000 元</span>
+        </div>
+        <div class="tr-bottom">
+          <span>10:08 &middot; 进入低位区</span>
+          <span>偏离度 -6.1%</span>
+        </div>
+      </div>
+
+      <div style="height:20px"></div>
+    </div>
+
+    <!-- ===== TRADE DETAIL PAGE ===== -->
+    <div class="page" id="page-tradeDetail">
+      <div class="detail-header-big">
+        <div class="dhb-action">买入</div>
+        <div class="dhb-name">沪深300ETF</div>
+        <div class="dhb-code">510300</div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">成交信息</div>
+        <div class="param-list">
+          <div class="param-row"><span class="param-label">成交价格</span><span class="param-value">3.852</span></div>
+          <div class="param-row"><span class="param-label">成交数量</span><span class="param-value">259 份</span></div>
+          <div class="param-row"><span class="param-label">成交金额</span><span class="param-value">1,000.00 元</span></div>
+          <div class="param-row"><span class="param-label">手续费</span><span class="param-value">0.25 元</span></div>
+          <div class="param-row"><span class="param-label">成交时间</span><span class="param-value">10:32:15</span></div>
+          <div class="param-row"><span class="param-label">成交状态</span><span class="param-value" style="color:var(--down)">&#9679; 已成交</span></div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">信号信息</div>
+        <div class="param-list">
+          <div class="param-row"><span class="param-label">信号类型</span><span class="param-value" style="color:var(--primary)">进入低位区</span></div>
+          <div class="param-row"><span class="param-label">触发偏离度</span><span class="param-value">-5.2%</span></div>
+          <div class="param-row"><span class="param-label">触发时间</span><span class="param-value">10:31:42</span></div>
+          <div class="param-row"><span class="param-label">委托价格</span><span class="param-value">3.852（市价）</span></div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">交易执行流程</div>
+        <div class="timeline-item">
+          <div class="timeline-dot-wrap"><div class="timeline-dot"></div><div class="timeline-line"></div></div>
+          <div class="timeline-content">
+            <div class="tc-title">信号生成</div>
+            <div class="tc-time">10:31:42</div>
+            <div class="tc-desc">偏离度 -5.2%</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot-wrap"><div class="timeline-dot"></div><div class="timeline-line"></div></div>
+          <div class="timeline-content">
+            <div class="tc-title">风控通过</div>
+            <div class="tc-time">10:31:43</div>
+            <div class="tc-desc">预检通过</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot-wrap"><div class="timeline-dot"></div><div class="timeline-line"></div></div>
+          <div class="timeline-content">
+            <div class="tc-title">委托已提交</div>
+            <div class="tc-time">10:31:45</div>
+            <div class="tc-desc">市价委托 3.852</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot-wrap"><div class="timeline-dot"></div></div>
+          <div class="timeline-content">
+            <div class="tc-title" style="color:var(--down)">已成交</div>
+            <div class="tc-time">10:32:15</div>
+            <div class="tc-desc">成交 259 份 @ 3.852</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-section" onclick="navigateTo('strategyDetail','策略详情')" style="cursor:pointer">
+        <div class="detail-section-title">所属策略</div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:14px;font-weight:500">沪深300ETF策略</div>
+            <div style="font-size:12px;color:var(--text-tertiary);margin-top:2px">MA20 &middot; 低位阈值 -5%</div>
+          </div>
+          <span style="color:var(--text-quaternary)">&rsaquo;</span>
+        </div>
+      </div>
+
+      <div style="height:20px"></div>
+    </div>
+
+    <!-- ===== POSITIONS PAGE ===== -->
+    <div class="page" id="page-positions">
+      <div class="position-summary">
+        <div class="ps-label">总持仓市值（元）</div>
+        <div class="ps-value">68,520.00</div>
+        <div class="ps-pnl">
+          <span>总盈亏 <span style="color:#FFD6D6">+¥3,520.00</span></span>
+          <span style="color:#FFD6D6">+5.42%</span>
+        </div>
+      </div>
+
+      <div style="padding:12px var(--page-padding) 4px;font-size:14px;font-weight:600">按策略查看</div>
+
+      <div class="position-card">
+        <div class="pc-header">
+          <span class="pc-name">沪深300ETF策略</span>
+          <span class="status-badge running"><span class="dot"></span>运行中</span>
+        </div>
+        <div class="pc-stats">
+          <div><span class="label">持仓市值 </span><span style="font-family:monospace">¥32,150</span></div>
+          <div class="up-text">+¥1,150 (+3.70%)</div>
+        </div>
+        <div class="pc-etf">
+          <div class="pc-etf-name">
+            <span>沪深300ETF 510300</span>
+            <span class="up-text">+3.55%</span>
+          </div>
+          <div class="pc-etf-detail">
+            <span>8,350 份 &middot; 成本 3.720</span>
+            <span>现价 3.852</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="position-card">
+        <div class="pc-header">
+          <span class="pc-name">创业板ETF策略</span>
+          <span class="status-badge running"><span class="dot"></span>运行中</span>
+        </div>
+        <div class="pc-stats">
+          <div><span class="label">持仓市值 </span><span style="font-family:monospace">¥36,370</span></div>
+          <div class="up-text">+¥2,370 (+6.97%)</div>
+        </div>
+        <div class="pc-etf">
+          <div class="pc-etf-name">
+            <span>创业板ETF 159915</span>
+            <span class="up-text">+6.84%</span>
+          </div>
+          <div class="pc-etf-detail">
+            <span>16,850 份 &middot; 成本 2.018</span>
+            <span>现价 2.156</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="height:20px"></div>
+    </div>
+
+    <!-- ===== MY PAGE ===== -->
+    <div class="page" id="page-my">
+      <div class="profile-card">
+        <div class="avatar">&#128100;</div>
+        <div class="profile-info">
+          <div class="pi-name">张三</div>
+          <div class="pi-risk">风险等级：积极型</div>
+        </div>
+      </div>
+
+      <div class="menu-group-title" style="padding:12px var(--page-padding) 4px">账户设置</div>
+      <div class="menu-group">
+        <div class="menu-item" onclick="navigateTo('brokers','券商管理')">
+          <span>券商绑定</span>
+          <span class="mi-right"><span class="status-done">已绑定</span> <span class="arrow">&rsaquo;</span></span>
+        </div>
+        <div class="menu-item">
+          <span>风险测评</span>
+          <span class="mi-right"><span class="status-done">已测评</span> <span class="arrow">&rsaquo;</span></span>
+        </div>
+        <div class="menu-item">
+          <span>实名认证</span>
+          <span class="mi-right"><span class="status-done">已认证</span> <span class="arrow">&rsaquo;</span></span>
+        </div>
+      </div>
+
+      <div class="menu-group-title" style="padding:12px var(--page-padding) 4px">交易设置</div>
+      <div class="menu-group">
+        <div class="menu-item">
+          <span>全局风控设置</span>
+          <span class="mi-right"><span class="arrow">&rsaquo;</span></span>
+        </div>
+        <div class="menu-item" onclick="navigateTo('notifications','通知设置')">
+          <span>通知设置</span>
+          <span class="mi-right"><span style="font-size:12px;color:var(--text-tertiary)">推送已开启</span> <span class="arrow">&rsaquo;</span></span>
+        </div>
+      </div>
+
+      <div class="menu-group-title" style="padding:12px var(--page-padding) 4px">应用设置</div>
+      <div class="menu-group">
+        <div class="menu-item" onclick="toggleDarkMode()">
+          <span>深色模式</span>
+          <span class="mi-right"><span style="font-size:12px;color:var(--text-tertiary)">跟随系统</span> <span class="arrow">&rsaquo;</span></span>
+        </div>
+        <div class="menu-item">
+          <span>生物识别登录</span>
+          <span class="mi-right"><span style="font-size:12px;color:var(--down)">已开启</span> <span class="arrow">&rsaquo;</span></span>
+        </div>
+        <div class="menu-item">
+          <span>字体大小</span>
+          <span class="mi-right"><span style="font-size:12px;color:var(--text-tertiary)">标准</span> <span class="arrow">&rsaquo;</span></span>
+        </div>
+      </div>
+
+      <div class="menu-group-title" style="padding:12px var(--page-padding) 4px">其他</div>
+      <div class="menu-group">
+        <div class="menu-item">
+          <span>使用帮助</span>
+          <span class="mi-right"><span class="arrow">&rsaquo;</span></span>
+        </div>
+        <div class="menu-item">
+          <span>用户协议</span>
+          <span class="mi-right"><span class="arrow">&rsaquo;</span></span>
+        </div>
+        <div class="menu-item">
+          <span>隐私政策</span>
+          <span class="mi-right"><span class="arrow">&rsaquo;</span></span>
+        </div>
+        <div class="menu-item">
+          <span>风险揭示书</span>
+          <span class="mi-right"><span class="arrow">&rsaquo;</span></span>
+        </div>
+        <div class="menu-item">
+          <span>关于我们</span>
+          <span class="mi-right"><span class="arrow">&rsaquo;</span></span>
+        </div>
+      </div>
+
+      <div style="height:20px"></div>
+    </div>
+
+    <!-- ===== ONBOARDING: LOGIN ===== -->
+    <div class="page" id="page-login">
+      <div class="onboard-center" style="padding-top:60px">
+        <div class="onboard-logo">&#128200;</div>
+        <div class="onboard-title">ETF 量化交易</div>
+        <div class="onboard-subtitle">智能低位布局，自动化策略执行</div>
+
+        <div style="width:280px;margin:0 auto">
+          <div class="phone-input-row" style="margin-bottom:10px">
+            <div class="country-code">+86 &#9662;</div>
+            <div class="form-group" style="margin-bottom:0">
+              <input type="tel" placeholder="请输入手机号" maxlength="11" style="width:100%">
+            </div>
+          </div>
+          <div class="code-row" style="margin-bottom:12px">
+            <input type="text" placeholder="验证码" maxlength="6" style="flex:1;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-input);font-size:14px;outline:none">
+            <button class="code-btn">获取验证码</button>
+          </div>
+          <button class="btn-primary" style="width:100%" onclick="navigateTo('onboard-kyc','实名认证')">登录 / 注册</button>
+
+          <button class="btn-apple" style="width:100%;margin-top:12px" onclick="navigateTo('onboard-kyc','实名认证')">
+             Apple ID 登录
+          </button>
+
+          <div class="biometric-row" style="margin-top:16px;justify-content:center">
+            <button class="biometric-btn" onclick="navigateTo('onboard-kyc','实名认证')">
+              <span class="bi-icon">&#128274;</span>
+              <span class="bi-label">Face ID 登录</span>
+            </button>
+          </div>
+
+          <div class="agreement" style="font-size:11px;color:var(--text-tertiary);margin-top:16px">
+            登录即表示同意<a href="#" style="color:var(--primary)">《用户协议》</a>、<a href="#" style="color:var(--primary)">《隐私政策》</a>和<a href="#" style="color:var(--primary)">《风险揭示书》</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ONBOARDING: KYC ===== -->
+    <div class="page" id="page-onboard-kyc">
+      <div style="padding:24px var(--page-padding)">
+        <div style="font-size:20px;font-weight:700;margin-bottom:4px">实名认证</div>
+        <div style="font-size:13px;color:var(--text-tertiary);margin-bottom:24px">根据监管要求，需完成实名认证</div>
+        <div class="form-group">
+          <label>真实姓名</label>
+          <input type="text" placeholder="请输入真实姓名">
+        </div>
+        <div class="form-group">
+          <label>身份证号</label>
+          <input type="text" placeholder="请输入身份证号" maxlength="18">
+        </div>
+        <button class="btn-primary" style="margin-top:8px" onclick="navigateTo('onboard-risk','风险测评')">下一步</button>
+        <div class="secure-hint">&#128274; 您的信息将加密存储，仅用于实名认证</div>
+      </div>
+    </div>
+
+    <!-- ===== ONBOARDING: RISK ASSESSMENT ===== -->
+    <div class="page" id="page-onboard-risk">
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:10%"></div>
+      </div>
+      <div style="text-align:right;padding:4px var(--page-padding);font-size:12px;color:var(--text-tertiary)">1/10</div>
+
+      <div class="question-card">
+        <div class="question-text">您的投资经验有多长时间？</div>
+        <div class="option-item" onclick="selectOption(this)">
+          <div class="option-radio"></div>
+          <span>没有投资经验</span>
+        </div>
+        <div class="option-item" onclick="selectOption(this)">
+          <div class="option-radio"></div>
+          <span>1-3 年</span>
+        </div>
+        <div class="option-item selected" onclick="selectOption(this)">
+          <div class="option-radio"></div>
+          <span>3-5 年</span>
+        </div>
+        <div class="option-item" onclick="selectOption(this)">
+          <div class="option-radio"></div>
+          <span>5 年以上</span>
+        </div>
+      </div>
+
+      <div style="padding:0 var(--page-padding)">
+        <button class="btn-primary" onclick="navigateTo('onboard-result','风险测评结果')">下一题</button>
+      </div>
+    </div>
+
+    <!-- ===== ONBOARDING: RISK RESULT ===== -->
+    <div class="page" id="page-onboard-result">
+      <div class="result-card">
+        <div class="result-icon">&#9989;</div>
+        <div class="result-type">积极型</div>
+        <div class="result-desc">
+          您的风险承受能力为中等偏上<br>
+          适合投资中高风险产品
+        </div>
+      </div>
+      <div style="padding:0 var(--page-padding);margin-top:16px">
+        <button class="btn-primary" onclick="navigateTo('brokers','绑定券商')">继续</button>
+      </div>
+    </div>
+
+    <!-- ===== BROKERS PAGE ===== -->
+    <div class="page" id="page-brokers">
+      <div style="padding:16px var(--page-padding) 8px;font-size:15px;font-weight:600">选择您的券商</div>
+
+      <div class="broker-item" onclick="navigateTo('brokerAuth','授权登录')">
+        <div class="broker-logo">&#127974;</div>
+        <div class="broker-info">
+          <div class="bi-name">华泰证券</div>
+          <div class="bi-desc">支持 QMT 量化交易</div>
+        </div>
+        <span style="color:var(--text-quaternary);font-size:18px">&rsaquo;</span>
+      </div>
+
+      <div class="broker-item" onclick="navigateTo('brokerAuth','授权登录')">
+        <div class="broker-logo">&#127974;</div>
+        <div class="broker-info">
+          <div class="bi-name">国泰君安</div>
+          <div class="bi-desc">支持 QMT 量化交易</div>
+        </div>
+        <span style="color:var(--text-quaternary);font-size:18px">&rsaquo;</span>
+      </div>
+
+      <div class="broker-item" style="opacity:0.5;cursor:default">
+        <div class="broker-logo">&#127974;</div>
+        <div class="broker-info">
+          <div class="bi-name">中信证券</div>
+          <div class="bi-desc disabled">即将支持</div>
+        </div>
+      </div>
+
+      <div style="text-align:center;padding:24px;font-size:13px;color:var(--text-quaternary)">更多券商持续接入中...</div>
+    </div>
+
+    <!-- ===== BROKER AUTH PAGE ===== -->
+    <div class="page" id="page-brokerAuth">
+      <div class="auth-form">
+        <div style="font-size:20px;font-weight:700;margin-bottom:4px">授权华泰证券</div>
+        <div style="font-size:13px;color:var(--text-tertiary);margin-bottom:24px">登录券商交易系统以启用自动交易</div>
+        <div class="form-group">
+          <label>资金账号</label>
+          <input type="text" placeholder="请输入资金账号">
+        </div>
+        <div class="form-group">
+          <label>交易密码</label>
+          <input type="password" placeholder="请输入交易密码">
+        </div>
+        <button class="btn-primary" style="margin-top:8px" onclick="navigateTo('home','首页');switchTab(0)">授权登录</button>
+        <div class="secure-hint" style="margin-top:16px">&#128274; 您的账号密码仅用于登录券商交易系统，不会存储或泄露</div>
+        <div style="text-align:center;margin-top:8px;font-size:12px;color:var(--text-tertiary)">
+          授权即表示同意<a href="#" style="color:var(--primary)">《券商授权协议》</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== BACKTEST PAGE ===== -->
+    <div class="page" id="page-backtest">
+      <div style="padding:16px var(--page-padding)">
+        <div class="notification-card warn">
+          <div class="nc-title">&#9888;&#65039; 免责声明</div>
+          <div class="nc-body">回测结果基于历史数据计算，不代表未来收益。投资有风险，请谨慎决策。</div>
+        </div>
+
+        <div class="card" style="margin:12px 0">
+          <div style="font-size:15px;font-weight:600;margin-bottom:12px">回测参数</div>
+          <div class="param-list">
+            <div class="param-row"><span class="param-label">ETF</span><span class="param-value">沪深300ETF 510300</span></div>
+            <div class="param-row"><span class="param-label">均线周期</span><span class="param-value">MA20</span></div>
+            <div class="param-row"><span class="param-label">低位阈值</span><span class="param-value">-5%</span></div>
+            <div class="param-row"><span class="param-label">回测周期</span><span class="param-value">最近 2 年</span></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin:12px 0">
+          <div style="font-size:15px;font-weight:600;margin-bottom:12px">回测结果</div>
+          <div class="stat-cards" style="padding:0;margin:0 0 12px">
+            <div class="stat-card" style="box-shadow:none;border:1px solid var(--border)">
+              <div class="stat-num" style="font-size:20px">23</div>
+              <div class="stat-label">触发次数</div>
+            </div>
+            <div class="stat-card" style="box-shadow:none;border:1px solid var(--border)">
+              <div class="stat-num up-text" style="font-size:20px">+8.5%</div>
+              <div class="stat-label">平均收益</div>
+            </div>
+          </div>
+          <div class="stat-cards" style="padding:0;margin:0">
+            <div class="stat-card" style="box-shadow:none;border:1px solid var(--border)">
+              <div class="stat-num down-text" style="font-size:20px">-12.3%</div>
+              <div class="stat-label">最大回撤</div>
+            </div>
+            <div class="stat-card" style="box-shadow:none;border:1px solid var(--border)">
+              <div class="stat-num" style="font-size:20px">65%</div>
+              <div class="stat-label">胜率</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin:12px 0">
+          <div style="font-size:15px;font-weight:600;margin-bottom:8px">收益曲线</div>
+          <div class="chart-placeholder">
+            <div class="chart-line">
+              <svg viewBox="0 0 300 100" preserveAspectRatio="none">
+                <path d="M0,90 Q20,85 40,70 T80,60 T120,45 T160,50 T200,35 T240,25 T300,15" fill="none" stroke="#1890FF" stroke-width="2"/>
+                <path d="M0,70 Q30,65 60,70 T120,75 T180,80 T240,82 T300,85" fill="none" stroke="#8C8C8C" stroke-width="1.5" stroke-dasharray="4,4"/>
+              </svg>
+            </div>
+          </div>
+          <div class="chart-legend">
+            <span><span class="legend-dot" style="background:var(--primary)"></span> 策略收益</span>
+            <span><span class="legend-dot" style="background:var(--text-tertiary)"></span> 基准收益</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== NOTIFICATIONS PAGE ===== -->
+    <div class="page" id="page-notifications">
+      <div style="padding:12px var(--page-padding) 4px;font-size:13px;font-weight:600;color:var(--text-tertiary)">推送通知预览</div>
+
+      <div style="padding:8px var(--page-padding)">
+        <div class="push-notification">
+          <div class="pn-icon" style="background:#1890FF">&#128200;</div>
+          <div class="pn-content">
+            <div class="pn-header">
+              <span class="pn-app">ETF 量化交易</span>
+              <span class="pn-time">现在</span>
+            </div>
+            <div class="pn-title">买入成功</div>
+            <div class="pn-body">沪深300ETF 以 3.852 买入 ¥1,000.00，偏离度 -5.2%</div>
+          </div>
+        </div>
+
+        <div class="push-notification" style="margin-top:8px">
+          <div class="pn-icon" style="background:#1890FF">&#128200;</div>
+          <div class="pn-content">
+            <div class="pn-header">
+              <span class="pn-app">ETF 量化交易</span>
+              <span class="pn-time">10 分钟前</span>
+            </div>
+            <div class="pn-title">低位买入信号</div>
+            <div class="pn-body">创业板ETF 进入深度低位，偏离度 -10.5%，已自动买入 ¥2,000</div>
+          </div>
+        </div>
+
+        <div class="push-notification" style="margin-top:8px">
+          <div class="pn-icon" style="background:#FAAD14">&#9888;</div>
+          <div class="pn-content">
+            <div class="pn-header">
+              <span class="pn-app">ETF 量化交易</span>
+              <span class="pn-time">昨天</span>
+            </div>
+            <div class="pn-title">交易被拦截</div>
+            <div class="pn-body">半导体ETF 今日交易次数已达上限（3 次），信号已跳过</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="padding:12px var(--page-padding) 4px;font-size:13px;font-weight:600;color:var(--text-tertiary)">应用内消息</div>
+      <div style="padding:8px 0">
+        <div class="notification-card">
+          <div class="nc-title">&#128308; 买入成功</div>
+          <div class="nc-body">
+            沪深300ETF（510300）买入成功<br>
+            成交价格：3.852 &middot; 成交金额：¥1,000.00
+          </div>
+          <div class="nc-time">今天 10:32</div>
+        </div>
+        <div class="notification-card">
+          <div class="nc-title">&#128308; 低位买入信号</div>
+          <div class="nc-body">
+            沪深300ETF（510300）进入低位区<br>
+            当前偏离度：-5.2% &middot; 买入金额：¥1,000
+          </div>
+          <div class="nc-time">今天 10:31</div>
+        </div>
+        <div class="notification-card warn">
+          <div class="nc-title">&#9888;&#65039; 交易被拦截</div>
+          <div class="nc-body">
+            半导体ETF（512480）交易被拦截<br>
+            拦截原因：今日交易次数已达上限（3 次）
+          </div>
+          <div class="nc-time">昨天 14:55</div>
+        </div>
+        <div class="notification-card">
+          <div class="nc-title">&#128276; 策略状态变更</div>
+          <div class="nc-body">
+            半导体ETF策略已达到资金上限（¥50,000），系统已自动停止该策略。
+          </div>
+          <div class="nc-time">昨天 14:52</div>
+        </div>
+        <div class="notification-card">
+          <div class="nc-title">&#128308; 买入成功</div>
+          <div class="nc-body">
+            创业板ETF（159915）买入成功<br>
+            成交价格：2.156 &middot; 成交金额：¥2,000.00（深度低位加倍）
+          </div>
+          <div class="nc-time">今天 09:45</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== EMPTY STATE DEMO ===== -->
+    <div class="page" id="page-empty">
+      <div class="empty-state">
+        <div class="empty-icon">&#128203;</div>
+        <div class="empty-text">暂无策略</div>
+        <div class="empty-sub">创建您的第一个量化策略</div>
+        <button class="btn-primary" style="width:160px" onclick="navigateTo('createStrategy','创建策略')">创建策略</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Tab Bar -->
+  <div class="tab-bar" id="tabBar">
+    <button class="tab-item active" onclick="switchTab(0)">
+      <span class="tab-icon">&#127968;</span>
+      <span class="tab-label">首页</span>
+    </button>
+    <button class="tab-item" onclick="switchTab(1)">
+      <span class="tab-icon">&#128202;</span>
+      <span class="tab-label">策略</span>
+    </button>
+    <button class="tab-item" onclick="switchTab(2)">
+      <span class="tab-icon">&#128177;</span>
+      <span class="tab-label">交易</span>
+    </button>
+    <button class="tab-item" onclick="switchTab(3)">
+      <span class="tab-icon">&#128188;</span>
+      <span class="tab-label">持仓</span>
+    </button>
+    <button class="tab-item" onclick="switchTab(4)">
+      <span class="tab-icon">&#128100;</span>
+      <span class="tab-label">我的</span>
+    </button>
+  </div>
+
+  <!-- Create Confirm Modal -->
+  <div class="modal-overlay" id="createModal">
+    <div class="modal-content">
+      <div class="modal-title">确认创建策略</div>
+      <div class="modal-summary">
+        ETF：沪深300ETF（510300）<br>
+        均线周期：MA20<br>
+        低位阈值：-5%<br>
+        深度低位阈值：-10%<br>
+        单次买入：1,000 元<br>
+        深度低位加倍：2 倍（2,000 元）<br>
+        每日上限：3 次<br>
+        总资金上限：50,000 元
+      </div>
+      <div class="modal-warning">&#9888;&#65039; 策略创建后将自动运行，请确认参数无误</div>
+      <div class="modal-actions">
+        <button class="modal-cancel" onclick="hideModal('createModal')">取消</button>
+        <button class="modal-confirm" onclick="hideModal('createModal');navigateTo('strategyDetail','策略详情')">确认创建</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Sheet -->
+  <div class="action-sheet" id="actionSheet">
+    <div class="action-sheet-bg" onclick="hideActionSheet()"></div>
+    <div class="action-sheet-content">
+      <div class="action-item" onclick="hideActionSheet()">暂停策略</div>
+      <div class="action-item" onclick="hideActionSheet()">停止策略</div>
+      <div class="action-item danger" onclick="hideActionSheet()">删除策略</div>
+      <div class="action-cancel" onclick="hideActionSheet()">取消</div>
+    </div>
+  </div>
+
+  <div class="page-indicator" id="pageIndicator"></div>
+</div>
+
+<script>
+const tabPages = ['home', 'strategies', 'trades', 'positions', 'my'];
+const tabTitles = ['首页', '策略', '交易', '持仓', '我的'];
+const navHistory = [];
+
+const pageConfig = {
+  home: { title: '首页', tab: 0, showBack: false },
+  strategies: { title: '我的策略', tab: 1, showBack: false, action: '+ 创建策略', actionFn: () => navigateTo('createStrategy', '创建策略') },
+  trades: { title: '交易记录', tab: 2, showBack: false },
+  positions: { title: '持仓', tab: 3, showBack: false },
+  my: { title: '我的', tab: 4, showBack: false },
+  createStrategy: { title: '创建策略', showBack: true },
+  strategyDetail: { title: '策略详情', showBack: true, action: '⋯', actionFn: showActionSheet },
+  tradeDetail: { title: '交易详情', showBack: true },
+  backtest: { title: '历史回测', showBack: true },
+  brokers: { title: '绑定券商', showBack: true },
+  brokerAuth: { title: '授权登录', showBack: true },
+  notifications: { title: '消息中心', showBack: true },
+  login: { title: '', showBack: false, hideNav: true, hideTab: true },
+  'onboard-kyc': { title: '实名认证', showBack: true },
+  'onboard-risk': { title: '风险测评', showBack: true },
+  'onboard-result': { title: '风险测评结果', showBack: false },
+  empty: { title: '策略', tab: 1, showBack: false },
+};
+
+function switchTab(index) {
+  const pageId = tabPages[index];
+  document.querySelectorAll('.tab-item').forEach((t, i) => {
+    t.classList.toggle('active', i === index);
+  });
+  showPage(pageId);
+  navHistory.length = 0;
+  updateNavBar(pageId);
+}
+
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById('page-' + pageId);
+  if (el) el.classList.add('active');
+  document.getElementById('pageContainer').scrollTop = 0;
+}
+
+function navigateTo(pageId, title) {
+  const currentActive = document.querySelector('.page.active');
+  if (currentActive) {
+    navHistory.push(currentActive.id.replace('page-', ''));
+  }
+  showPage(pageId);
+  updateNavBar(pageId);
+  showPageIndicator(title || pageId);
+}
+
+function goBack() {
+  if (navHistory.length > 0) {
+    const prev = navHistory.pop();
+    showPage(prev);
+    updateNavBar(prev);
+  }
+}
+
+function updateNavBar(pageId) {
+  const config = pageConfig[pageId] || {};
+  const nav = document.getElementById('navBar');
+  const backBtn = document.getElementById('backBtn');
+  const titleEl = document.getElementById('navTitle');
+  const actionBtn = document.getElementById('navAction');
+  const tabBar = document.getElementById('tabBar');
+
+  if (config.hideNav) {
+    nav.style.display = 'none';
+  } else {
+    nav.style.display = 'flex';
+  }
+
+  if (config.hideTab) {
+    tabBar.style.display = 'none';
+  } else {
+    tabBar.style.display = 'flex';
+  }
+
+  titleEl.textContent = config.title || '';
+  backBtn.style.display = config.showBack ? 'block' : 'none';
+
+  if (config.action) {
+    actionBtn.style.display = 'block';
+    actionBtn.textContent = config.action;
+    actionBtn.onclick = config.actionFn || null;
+  } else {
+    actionBtn.style.display = 'none';
+  }
+
+  if (config.tab !== undefined) {
+    document.querySelectorAll('.tab-item').forEach((t, i) => {
+      t.classList.toggle('active', i === config.tab);
+    });
+  }
+}
+
+function showPageIndicator(text) {
+  const el = document.getElementById('pageIndicator');
+  el.textContent = text;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1200);
+}
+
+function toggleAsset() {
+  const el = document.getElementById('assetValue');
+  if (el.textContent === '125,680.50') {
+    el.textContent = '****.**';
+  } else {
+    el.textContent = '125,680.50';
+  }
+}
+
+function selectEtf(el) {
+  document.querySelectorAll('.etf-chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function selectPeriod(el) {
+  document.querySelectorAll('.period-btn').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function setAmount(val) {
+  const input = document.querySelector('#page-createStrategy .form-section:nth-child(5) .form-input');
+  if (input) input.value = val;
+}
+
+function toggleSwitch(el) {
+  el.classList.toggle('on');
+}
+
+function filterStrategy(el, type) {
+  document.querySelectorAll('.filter-bar .filter-item').forEach(f => f.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function filterTime(el) {
+  document.querySelectorAll('.time-filter-item').forEach(f => f.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function selectOption(el) {
+  el.parentElement.querySelectorAll('.option-item').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function showCreateConfirm() {
+  document.getElementById('createModal').classList.add('show');
+}
+
+function hideModal(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+function showActionSheet() {
+  document.getElementById('actionSheet').classList.add('show');
+}
+
+function hideActionSheet() {
+  document.getElementById('actionSheet').classList.remove('show');
+}
+
+function togglePlatform(platform, btn) {
+  const app = document.getElementById('app');
+  app.classList.remove('platform-ios', 'platform-android');
+  app.classList.add('platform-' + platform);
+  document.querySelectorAll('.platform-switcher button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function toggleDarkMode() {
+  document.body.classList.toggle('dark-mode');
+  const btn = document.querySelector('.dark-toggle');
+  btn.innerHTML = document.body.classList.contains('dark-mode') ? '&#9728;' : '&#127769;';
+}
+
+// Init
+updateNavBar('home');
+</script>
+
+</body>
+</html>
